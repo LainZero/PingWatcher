@@ -166,7 +166,7 @@ function createWindow() {
     minWidth: 520,
     minHeight: 180,
     backgroundColor: settings.bgColor,
-    title: 'Ping Watcher',
+    title: `Ping Watcher v${app.getVersion()}`, // バージョンは package.json の version
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -177,7 +177,7 @@ function createWindow() {
       devTools: !app.isPackaged,
     },
   });
-  // タイトルは "Ping Watcher" で固定(ページ側の <title> で書き換えさせない)
+  // タイトルは "Ping Watcher v<バージョン>" で固定(ページ側の <title> で書き換えさせない)
   win.on('page-title-updated', (e) => e.preventDefault());
   win.loadFile(path.join(__dirname, 'index.html'));
   win.on('closed', () => { win = null; });
