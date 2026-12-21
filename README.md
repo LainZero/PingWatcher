@@ -17,8 +17,8 @@ npm start
 npm run dist
 ```
 
-- `dist\PingWatcher-1.0.0-portable.exe` … 1ファイルで動くポータブル版。起動のたびに一時フォルダへ展開するため、起動に数秒かかります。
-- `dist\PingWatcher-1.0.0-setup.exe` … インストーラー版。インストール先を選べ、スタートメニューとデスクトップにショートカットを作ります。管理者権限は不要(ユーザー単位のインストール)で、起動は展開済みフォルダ版と同じく高速です。アンインストールは Windows の「アプリ」から行えます。インストール先のフォルダごと削除されるため、`settings.json` も消えます。
+- `dist\PingWatcher-1.0.1-portable.exe` … 1ファイルで動くポータブル版。起動のたびに一時フォルダへ展開するため、起動に数秒かかります。
+- `dist\PingWatcher-1.0.1-setup.exe` … インストーラー版。インストール先を選べ、スタートメニューとデスクトップにショートカットを作ります。管理者権限は不要(ユーザー単位のインストール)で、起動は展開済みフォルダ版と同じく高速です。アンインストールは Windows の「アプリ」から行えます。インストール先のフォルダごと削除されるため、`settings.json` も消えます。
 - `dist\win-unpacked\Ping Watcher.exe` … 展開済みフォルダ版。フォルダごと配置すればすぐ起動します。
 
 ## アイコン
@@ -44,7 +44,7 @@ npm run icon
 - v1.0.0 の初期値の色(`#00FF00` / `#FF3333`)のままだった設定は、起動時に新しい初期値の色に置き換えます。
 - 描画領域の左上に、現在値と集計期間内の平均・最小・最大・ロス率を表示します。
 - 設定は実行ファイルと同じフォルダの `settings.json` に保存されます。
-  - ポータブル版は `PingWatcher-1.0.0-portable.exe` を置いたフォルダ、インストール版・展開済み版は `Ping Watcher.exe` のフォルダ、開発時(`npm start`)はプロジェクトのルートです。
+  - ポータブル版は `PingWatcher-1.0.1-portable.exe` を置いたフォルダ、インストール版・展開済み版は `Ping Watcher.exe` のフォルダ、開発時(`npm start`)はプロジェクトのルートです。
   - そのフォルダに書き込めない場合(Program Files 配下など)は `%APPDATA%\pingwatcher\settings.json` に保存します。
   - 以前のバージョンの `%APPDATA%\pingwatcher\settings.json` があれば、初回起動時に引き継ぎます。
 
