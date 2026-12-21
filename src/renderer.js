@@ -10,6 +10,49 @@
   const FONT_AXIS = '15px "Segoe UI", Meiryo, sans-serif';
   const FONT_STATS = '12px "Segoe UI", Meiryo, sans-serif';
   const FONT_TITLE = 'bold 13px "Segoe UI", Meiryo, sans-serif';
+  const LOSS_WINDOW = 60;  // 棒の色を決めるロス率の対象(その棒までの直近の回数)
+  const BAR_RADIUS = 4;    // 棒の上端の角丸
+
+  // ロス率(%)→色。30段階(0% = 緑 … 29%以上 = 赤)
+  const LOSS_PALETTE = [
+    '#10B981', '#10BA73', '#10BF66', '#10C158', '#0EC449', '#16C837', '#2ACC28', '#47CF1B', '#63D216', '#7CD51A',
+    '#97D81F', '#B0DB26', '#C7DE2D', '#DBE134', '#E4D63C', '#E7CA46', '#E9BE4E', '#EAB24F', '#EBA651', '#EB9A54',
+    '#EC8D57', '#ED8059', '#ED735C', '#ED665E', '#ED5960', '#ED4B62', '#EE3E63', '#EE3064', '#EE2264', '#EF4444',
+  ];
+  const STEPS = LOSS_PALETTE.length;
+  const lossIndex = (rate) => Math.min(Math.ceil(rate), STEPS - 1); // 1% ごとに1段階
+
+  // 設定色が既定ならその表を使い、変更されていれば
+  // 棒の色 → 失敗時の色 を色相の近い側を通って30段階に補間する
+  const hex2hsl = (h) => {
+    const r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const hue = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [hue * 60, s, l];
+  };
+  const hsl2hex = (h, s, l) => {
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r, g, b].map((v) => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('');
+  };
+  let paletteKey = '', palette = LOSS_PALETTE;
+  function getPalette(base, fail) {
+    const key = (base + fail).toUpperCase();
+    if (key === paletteKey) return palette;
+    paletteKey = key;
+    if (key === (LOSS_PALETTE[0] + LOSS_PALETTE[STEPS - 1]).toUpperCase()) return (palette = LOSS_PALETTE);
+    const [h0, s0, l0] = hex2hsl(base), [h1, s1, l1] = hex2hsl(fail);
+    let dh = h1 - h0;
+    if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+    palette = [];
+    for (let k = 0; k < STEPS; k++) {
+      const t = k / (STEPS - 1);
+      palette.push(hsl2hex((h0 + dh * t + 360) % 360, s0 + (s1 - s0) * t, l0 + (l1 - l0) * t));
+    }
+    return palette;
+  }
 
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -23,6 +66,9 @@
   // リングバッファ: 値(NaN = 失敗)と取得時刻
   const data = new Float32Array(CAP);
   const times = new Float64Array(CAP);
+  // 描画用の作業領域(毎回確保しない)。barIdx: 棒ごとの色番号(STEPS = 失敗)、barVal: 棒の高さに使う値
+  const barIdx = new Uint8Array(CAP);
+  const barVal = new Float32Array(CAP);
   let head = 0;   // 次に書き込む位置
   let count = 0;
 
@@ -134,6 +180,27 @@
       ctx.fillText(`${v}ms`, gutter - 6, Math.round(yOf(v)));
     }
 
+    // 棒ごとの色と高さを決める
+    //   成功した回: その棒までの直近 LOSS_WINDOW 回のロス率で30段階の色
+    //   失敗した回: 失敗時の色。高さは直前に成功した回の値(なければ最大値まで)
+    // 古い側から新しい側へ1回走査し、ロス率は窓をずらしながら数える
+    let fails = 0, lastOk = NaN;
+    for (let j = count - 1; j >= 0; j--) {
+      const v = at(j);
+      if (v !== v) fails++;
+      if (j + LOSS_WINDOW < count && at(j + LOSS_WINDOW) !== at(j + LOSS_WINDOW)) fails--; // 窓から外れた回
+      if (j < n) {
+        if (v === v) {
+          barIdx[j] = lossIndex(fails * 100 / Math.min(LOSS_WINDOW, count - j));
+          barVal[j] = v;
+        } else {
+          barIdx[j] = STEPS;
+          barVal[j] = lastOk === lastOk ? lastOk : max;
+        }
+      }
+      if (v === v) lastOk = v;
+    }
+
     // 棒グラフ(右端が最新)。色ごとにまとめてパスを作り fill 1回で描く
     const slot = plotW / slots;
     const gap = slot >= 2.5 ? Math.max(1, Math.round(slot * 0.3)) : 0;
@@ -143,25 +210,22 @@
       let x0 = plotR - (i + 1) * slot, x1 = plotR - i * slot;
       if (snap) { x0 = Math.round(x0); x1 = Math.round(x1); }
       const w = x1 - x0 - gap, h = plotB - top;
-      if (round) ctx.roundRect(x0 + gap, top, w, h, [Math.min(w / 2, 3, h), Math.min(w / 2, 3, h), 0, 0]);
+      const r = Math.min(w / 2, BAR_RADIUS, h);
+      if (round) ctx.roundRect(x0 + gap, top, w, h, [r, r, 0, 0]);
       else ctx.rect(x0 + gap, top, w, h);
     };
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      const v = at(i);
-      if (v === v) barPath(i, Math.min(plotB - 1, yOf(v)));
+    const pal = getPalette(s.barColor, s.failColor);
+    let used = 0; // 使われている色番号のビット(STEPS+1 = 31 個まで)。使っていない色の走査を省く
+    for (let i = 0; i < n; i++) used |= 1 << barIdx[i];
+    for (let k = 0; k <= STEPS; k++) {
+      if (!((used >>> k) & 1)) continue;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (barIdx[i] === k) barPath(i, Math.min(plotB - 1, yOf(barVal[i])));
+      }
+      ctx.fillStyle = k === STEPS ? s.failColor : pal[k];
+      ctx.fill();
     }
-    ctx.fillStyle = s.barColor;
-    ctx.fill();
-
-    ctx.beginPath();
-    for (let i = 0; i < n; i++) {
-      if (at(i) !== at(i)) barPath(i, plotT);
-    }
-    ctx.fillStyle = s.failColor;
-    ctx.globalAlpha = 0.6;
-    ctx.fill();
-    ctx.globalAlpha = 1;
 
     // X軸ラベル: 左端 = 表示中で最古の取得時刻、右端 = 最新の取得時刻
     if (n) {
