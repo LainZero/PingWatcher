@@ -18,8 +18,8 @@ const DEFAULTS = {
   host: '8.8.8.8',
   name: '',     // グラフのタイトル(空なら宛先を表示)
   bgColor: '#333333',
-  barColor: '#00FF00',
-  failColor: '#FF3333',
+  barColor: '#10B981',  // ロス率 0% の色
+  failColor: '#EF4444', // 失敗した回と、ロス率 29% 以上の色
   textColor: '#FFFFFF',
   maxMs: 0,     // 0 = 自動スケール
   yStep: 5,     // Y軸の目盛り間隔(ms)
@@ -59,11 +59,25 @@ function loadSettings() {
     saved = readJson(fallbackPath);
     if (saved) {
       settings = { ...DEFAULTS, ...saved };
+      migrateColors();
       saveSettings(); // exeと同じフォルダへ移す(書き込めなければ退避先のまま)
       return;
     }
   }
   settings = { ...DEFAULTS, ...(saved || {}) };
+  if (migrateColors()) saveSettings();
+}
+
+// v1.0.0 の既定色(棒 #00FF00 / 失敗 #FF3333)のままなら、新しい既定色に置き換える。
+// 設定ファイルには全項目が保存されるため、こうしないと既定色の変更が既存ユーザーに反映されない
+function migrateColors() {
+  const up = (v) => String(v || '').toUpperCase();
+  if (up(settings.barColor) === '#00FF00' && up(settings.failColor) === '#FF3333') {
+    settings.barColor = DEFAULTS.barColor;
+    settings.failColor = DEFAULTS.failColor;
+    return true;
+  }
+  return false;
 }
 
 function saveSettings() {
