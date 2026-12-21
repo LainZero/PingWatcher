@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c3b4c"/>
+      <stop offset="1" stop-color="#121a23"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6bff86"/>
+      <stop offset="1" stop-color="#00b83a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景 -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1"/>
+
+  <!-- 目盛り線 -->
+  <g stroke="#ffffff" stroke-opacity=".08" stroke-width="2">
+    <line x1="36" y1="88" x2="220" y2="88"/>
+    <line x1="36" y1="128" x2="220" y2="128"/>
+    <line x1="36" y1="168" x2="220" y2="168"/>
+  </g>
+
+  <!-- 棒グラフ(応答時間) -->
+  <g fill="url(#bar)">
+    <path d="M40 208 V156 a6 6 0 0 1 6 -6 h16 a6 6 0 0 1 6 6 V208 Z"/>
+    <path d="M78 208 V124 a6 6 0 0 1 6 -6 h16 a6 6 0 0 1 6 6 V208 Z"/>
+    <path d="M116 208 V168 a6 6 0 0 1 6 -6 h16 a6 6 0 0 1 6 6 V208 Z"/>
+    <path d="M154 208 V100 a6 6 0 0 1 6 -6 h16 a6 6 0 0 1 6 6 V208 Z"/>
+    <path d="M192 208 V140 a6 6 0 0 1 6 -6 h16 a6 6 0 0 1 6 6 V208 Z"/>
+  </g>
+  <rect x="34" y="208" width="188" height="6" rx="3" fill="#ffffff" fill-opacity=".25"/>
+
+  <!-- 監視中の波形(パルス) -->
+  <polyline points="30,96 76,96 94,58 116,134 136,40 154,96 196,96"
+    fill="none" stroke="#121a23" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="30,96 76,96 94,58 116,134 136,40 154,96 196,96"
+    fill="none" stroke="#4dd0ff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- ping の波紋 -->
+  <circle cx="206" cy="96" r="30" fill="none" stroke="#4dd0ff" stroke-opacity=".25" stroke-width="6"/>
+  <circle cx="206" cy="96" r="19" fill="none" stroke="#4dd0ff" stroke-opacity=".55" stroke-width="6"/>
+  <circle cx="206" cy="96" r="9" fill="#4dd0ff"/>
+</svg>
