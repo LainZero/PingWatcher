@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>Ping Watcher</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #333333;
+    font: 12px "Segoe UI", "Meiryo", sans-serif; user-select: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #gear { position: absolute; top: 8px; right: 8px; border: 0; background: transparent;
+    color: inherit; opacity: .5; font-size: 16px; cursor: pointer; padding: 0 2px; }
+  #gear:hover { opacity: 1; }
+  #range { position: absolute; top: 6px; right: 34px;
+    display: flex; align-items: center; gap: 8px; color: inherit; }
+  #range select { font: inherit; color: inherit; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.25); border-radius: 4px; padding: 2px 6px; outline: none; }
+  #range option { background: #222; color: #fff; }
+  #panel { position: absolute; inset: 0; background: rgba(0,0,0,.85); color: #fff;
+    padding: 8px 12px; box-sizing: border-box; font-size: 11px; overflow: auto; display: none; }
+  #panel.open { display: block; }
+  #panel .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 10px; margin-bottom: 6px; }
+  #panel label { display: flex; flex-direction: column; gap: 2px; }
+  #panel label.wide { grid-column: span 2; }
+  #panel input[type=text], #panel input[type=number], #panel select { width: 100%; box-sizing: border-box; font: inherit;
+    background: #222; color: #fff; border: 1px solid #666; padding: 2px 4px; }
+  #panel input[type=color] { width: 100%; height: 20px; border: 0; padding: 0; background: none; }
+  #panel .row { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+  #panel .row #err { flex: 1; }
+  #panel button { background: #444; color: #fff; border: 1px solid #777; padding: 3px 10px; cursor: pointer; }
+  #err { color: #f66; min-height: 1em; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<label id="range">集計期間
+  <select id="rangeMin">
+    <option value="3">直近3分</option>
+    <option value="5">直近5分</option>
+    <option value="10">直近10分</option>
+  </select>
+</label>
+<button id="gear" title="設定">⚙</button>
+<form id="panel" autocomplete="off">
+  <div class="grid">
+    <label class="wide">表示名(空=宛先) <input type="text" id="name" maxlength="64"></label>
+    <label class="wide">宛先(IP/ホスト名) <input type="text" id="host" required></label>
+    <label>Y目盛り(ms) <input type="number" id="yStep" min="1" step="1"></label>
+    <label>Y最大ms(0=自動) <input type="number" id="maxMs" min="0" step="5"></label>
+    <label>背景色 <input type="color" id="bgColor"></label>
+    <label>棒グラフの色 <input type="color" id="barColor"></label>
+    <label>失敗時の色 <input type="color" id="failColor"></label>
+    <label>文字色 <input type="color" id="textColor"></label>
+  </div>
+  <div class="row">
+    <div id="err"></div>
+    <button type="button" id="reset">初期値</button>
+    <button type="button" id="cancel">閉じる</button>
+    <button type="submit">保存</button>
+  </div>
+</form>
+<script src="renderer.js"></script>
+</body>
+</html>

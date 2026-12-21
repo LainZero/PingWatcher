@@ -1,0 +1,57 @@
+{
+  "name": "pingwatcher",
+  "productName": "Ping Watcher",
+  "version": "1.0.0",
+  "description": "Lightweight ping monitor (ping.exe + Electron)",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron scripts/make-icon.js",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  },
+  "build": {
+    "appId": "local.pingwatcher",
+    "productName": "Ping Watcher",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "electronLanguages": [
+      "ja",
+      "en-US"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "portable": {
+      "artifactName": "PingWatcher-${version}-portable.exe"
+    },
+    "nsis": {
+      "artifactName": "PingWatcher-${version}-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ping Watcher",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
