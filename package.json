@@ -1,7 +1,7 @@
 {
   "name": "pingwatcher",
   "productName": "Ping Watcher",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Lightweight ping monitor (ping.exe + Electron)",
   "main": "src/main.js",
   "private": true,
