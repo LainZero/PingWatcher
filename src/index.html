@@ -16,6 +16,13 @@
   #range select { font: inherit; color: inherit; background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.25); border-radius: 4px; padding: 2px 6px; outline: none; }
   #range option { background: #222; color: #fff; }
+  #tip { position: absolute; left: 0; top: 0; display: none; pointer-events: none; white-space: nowrap;
+    background: rgba(0,0,0,.85); color: #fff; border-radius: 6px; padding: 5px 8px; line-height: 16px; }
+  #tip b { display: block; }
+  #tip i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border: 1px solid #fff; vertical-align: -1px; }
+  #tip::before { content: ""; position: absolute; top: 50%; margin-top: -5px; border: 5px solid transparent; }
+  #tip.right::before { right: 100%; border-right-color: rgba(0,0,0,.85); }
+  #tip.left::before { left: 100%; border-left-color: rgba(0,0,0,.85); }
   #panel { position: absolute; inset: 0; background: rgba(0,0,0,.85); color: #fff;
     padding: 8px 12px; box-sizing: border-box; font-size: 11px; overflow: auto; display: none; }
   #panel.open { display: block; }
@@ -33,6 +40,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="tip"><b id="tipTime"></b><i id="tipColor"></i><span id="tipVal"></span></div>
 <label id="range">集計期間
   <select id="rangeMin">
     <option value="3">直近3分</option>
