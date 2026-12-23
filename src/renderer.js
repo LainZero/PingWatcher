@@ -61,6 +61,10 @@
   const rangeBox = document.getElementById('range');
   const rangeSel = document.getElementById('rangeMin');
   const errEl = document.getElementById('err');
+  const tip = document.getElementById('tip');
+  const tipTime = document.getElementById('tipTime');
+  const tipColor = document.getElementById('tipColor');
+  const tipVal = document.getElementById('tipVal');
   const fields = ['name', 'host', 'yStep', 'maxMs', 'bgColor', 'barColor', 'failColor', 'textColor'];
 
   // リングバッファ: 値(NaN = 失敗)と取得時刻
@@ -74,6 +78,8 @@
 
   let { settings, defaults } = await window.api.getSettings();
   let W = 0, H = 0;
+  let geo = null;             // 直近の描画の座標情報(ツールチップの当たり判定用)
+  let mouseX = -1, mouseY = -1; // グラフ上のマウス位置(-1 = 乗っていない)
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -92,6 +98,29 @@
     return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
   }
 
+  const msText = (v) => (v !== v ? 'timeout' : v === 0 ? '<1ms' : v + 'ms');
+
+  // マウス位置の棒の取得時刻と ping 値を表示する。グラフは描き直さず、この要素だけを動かす
+  function updateTip() {
+    const g = geo;
+    const i = g && mouseX >= g.plotL && mouseX < g.plotR && mouseY >= g.plotT && mouseY <= g.plotB
+      ? Math.floor((g.plotR - mouseX) / g.slot) : -1;
+    if (i < 0 || i >= g.n) { tip.style.display = 'none'; return; }
+    tipTime.textContent = hms(times[idx(i)]);
+    tipVal.textContent = msText(at(i));
+    tipColor.style.background = barIdx[i] === STEPS ? settings.failColor : g.pal[barIdx[i]];
+    tip.style.display = 'block';
+    // 棒の上端の右横に出す。右にはみ出すときは左横にする
+    const bx = g.plotR - (i + 0.5) * g.slot;
+    const by = g.plotB - Math.min(1, barVal[i] / g.max) * (g.plotB - g.plotT);
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const right = bx + 8 + w <= W;
+    tip.className = right ? 'right' : 'left';
+    const tx = right ? bx + 8 : bx - 8 - w;
+    const ty = Math.max(0, Math.min(H - h, by - h / 2));
+    tip.style.transform = `translate(${Math.round(tx)}px, ${Math.round(ty)}px)`;
+  }
+
   function applyTheme() {
     const s = settings;
     document.body.style.background = s.bgColor;
@@ -102,6 +131,12 @@
 
   function draw() {
     if (document.hidden || !W) return; // 非表示中は描画しない
+    geo = null;
+    drawGraph();
+    updateTip(); // 棒が1本ずつ左へ流れるので、マウスの下の棒に合わせ直す
+  }
+
+  function drawGraph() {
     const s = settings;
     ctx.fillStyle = s.bgColor;
     ctx.fillRect(0, 0, W, H);
@@ -143,7 +178,7 @@
     // 各項目を固定幅の欄に置き、値は欄の右端に揃える(桁数が変わっても位置がブレない)
     // [ラベル, 値, 欄幅を決めるための最大想定文字列]
     const stats = [
-      ['', !n ? '-' : cur !== cur ? 'timeout' : cur === 0 ? '<1ms' : cur + 'ms', 'timeout'],
+      ['', n ? msText(cur) : '-', 'timeout'],
       ['avg', fmt(ok && (sum / ok).toFixed(1)), '999.9'],
       ['min', fmt(mn), '999'],
       ['max', fmt(mx), '999'],
@@ -215,6 +250,7 @@
       else ctx.rect(x0 + gap, top, w, h);
     };
     const pal = getPalette(s.barColor, s.failColor);
+    geo = { plotL, plotR, plotT, plotB, slot, n, max, pal };
     let used = 0; // 使われている色番号のビット(STEPS+1 = 31 個まで)。使っていない色の走査を省く
     for (let i = 0; i < n; i++) used |= 1 << barIdx[i];
     for (let k = 0; k <= STEPS; k++) {
@@ -247,6 +283,10 @@
     if (count < CAP) count++;
     draw();
   });
+
+  // ---- ツールチップ ----
+  canvas.addEventListener('mousemove', (e) => { mouseX = e.offsetX; mouseY = e.offsetY; updateTip(); });
+  canvas.addEventListener('mouseleave', () => { mouseX = mouseY = -1; updateTip(); });
 
   // ---- 集計期間 ----
   rangeSel.onchange = async () => {
