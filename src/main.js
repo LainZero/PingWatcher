@@ -32,7 +32,7 @@ app.setPath('userData', path.join(app.getPath('appData'), 'pingwatcher'));
 
 // settings.json は実行ファイルと同じフォルダに置く
 //   ポータブル版: 起動したexeのフォルダ(本体は一時フォルダに展開されて動くため環境変数で取得)
-//   インストール版・展開済み版: Ping Watcher.exe のフォルダ
+//   インストール版・展開済み版: PingWatcher.exe のフォルダ
 //   開発時(npm start): プロジェクトのルート
 function exeDir() {
   if (process.env.PORTABLE_EXECUTABLE_DIR) return process.env.PORTABLE_EXECUTABLE_DIR;

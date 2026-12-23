@@ -36,6 +36,7 @@
     ],
     "win": {
       "icon": "assets/icon.ico",
+      "executableName": "PingWatcher",
       "signAndEditExecutable": true
     },
     "portable": {
